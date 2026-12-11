@@ -1,79 +1,56 @@
-# Hoppers and Astros Project
+# Hoppers & Astros
+**Java · JavaFX · Breadth-first search · Puzzle interfaces**
 
-## Project Overview
+Two grid puzzles sharing one configuration-based BFS solver, with command-line solvers, interactive text interfaces, and JavaFX GUIs.
 
-This repository contains two puzzle-solving games—**Hoppers** and **Astros**—developed in Java as part of a Computer Science II course at Rochester Institute of Technology. The project emphasizes algorithm development, graphical user interface design, and collaborative problem-solving.
+- **Hoppers:** hop over frogs and remove them to reach the target configuration.
+- **Astros:** move pieces across the grid to bring the astronaut home.
 
-### Hoppers
+[Shared solver](src/puzzles/common/solver/Solver.java) · [Hoppers model](src/puzzles/hoppers/model/) · [Astro model](src/puzzles/astro/model/)
 
-- Board-based puzzle game where frogs hop over each other.
-- Objective: Remove all the red frogs from the board.
-- Features a Breadth-First Search (BFS) algorithm to find the shortest solution path.
-- Includes both text-based (PTUI) and graphical (JavaGFX) visualization tools.
+## Run without a GUI
 
-### Astros
+Use **JDK 21 or newer**: the solver calls `List.addFirst`. From the repository root on macOS/Linux:
 
-- Puzzle game with explorers and astronauts navigating a grid.
-- Objective: Bring the astronaut home by moving explorers strategically.
-- Implements similar BFS solving logic for shortest pathfinding.
-- Interactive board manipulation (move, select, reset) supported in both PTUI and GUI.
+```bash
+mkdir -p build/classes
+find src/puzzles -name '*.java' ! -path '*/gui/*' > sources.txt
+javac -d build/classes @sources.txt
+java -cp build/classes puzzles.hoppers.solver.Hoppers data/hoppers/hoppers-0.txt
+java -cp build/classes puzzles.astro.solver.Astro data/astro/astro-0.txt
+```
 
-Both games share common solver logic and configuration management but differ in their rules and board setups.
+This compiles the non-GUI packages on the classpath, excluding the JavaFX-dependent module descriptor and GUI classes.
 
----
+For interactive text play:
 
-## How This Relates to the Software Engineering Intern Role
+```bash
+java -cp build/classes puzzles.hoppers.ptui.HoppersPTUI data/hoppers/hoppers-4.txt
+java -cp build/classes puzzles.astro.ptui.AstroPTUI data/astro/astro-4.txt
+```
 
-This project directly reflects the skills and responsibilities described in the Defense and Intelligence Solutions software engineering intern job posting:
+Follow the commands printed by each interface.
 
-### Software Development & Algorithms
+## JavaFX interface
 
-- **Languages:** Code is written in Java, matching the job’s emphasis on C++/Java proficiency.
-- **Algorithms:** Implements BFS for pathfinding—showcasing advanced data structures and algorithmic thinking.
-- **Object-Oriented Design:** Uses Java classes and interfaces (e.g., `HoppersModel`, `AstroModel`, `Configuration`) to encapsulate game logic, aligning with object-oriented development practices.
-- **Prototyping & Testing:** The PTUI system serves as a prototype for game interaction; GUI visualization is a production-grade feature.
-- **Unit Testing & Documentation:** The codebase includes comments, step-by-step outputs, and sample input/output files for validation.
+Install a JavaFX SDK compatible with your JDK and platform. Configure `src/` as the source root and JavaFX on the module path in your IDE. The module is `BFSPuzzleSolver` and requires `javafx.controls`.
 
-### Data Analysis & Visualization
+Launch `puzzles.hoppers.gui.HoppersGUI` or `puzzles.astro.gui.AstroGUI`, passing the corresponding board path as a program argument. Include the GUI `resources/` folders in the runtime output so the piece images load. Existing IDE run configurations are examples, not a bundled JavaFX installation.
 
-- **Visualization:** JavaGFX and PTUI provide graphical and text-based interfaces to visualize solution steps and board states—akin to visualizing large data sets or results.
-- **Data Structures:** Manipulates grids, coordinates, and moves, applying complex logic and analysis.
+## Architecture
 
-### Collaboration & Communication
+```mermaid
+flowchart LR
+    UI["JavaFX / text interface"] --> Model["Puzzle model"]
+    Model --> Config["Configuration + legal neighbors"]
+    Config --> BFS["Shared BFS solver"]
+    BFS --> Path["Predecessor path"]
+```
 
-- **Teamwork:** Developed collaboratively, with division of roles (Hoppers vs Astros) and integration of algorithms for both games.
-- **Status Updates:** Outputs include progress steps, solution paths, and configuration analytics.
-- **Documentation:** README and in-code documentation facilitate clear communication and onboarding for future contributors.
+Each configuration supplies its neighbors and solution check. The solver tracks visited configurations and predecessor links to reconstruct a solution. Large state spaces can consume substantial memory.
 
-### Technical Requirements Met
+## Examples and checks
 
-- **Operating Systems:** Java code is portable across Windows and Linux.
-- **Machine Learning/Data Analytics Exposure:** BFS solving and board state analysis provide foundational experience for future ML/data analytics projects.
-- **Problem-Solving Skills:** The games are built around solving complex logical puzzles—core to quantitative data analysis and algorithmic thinking.
-- **Independent and Team Work:** The project is designed for individual game ownership and joint algorithm development.
+[Board files](data/) and [reference outputs](output/) cover Astros, Hoppers, Clock, and Dice. The [input](input/) directory includes scripted PTUI sessions. The non-GUI source compiles with a recent JDK; reference outputs are fixtures rather than a configured unit-test framework.
 
-### Special Requirements
-
-- **No classified data or government security dependencies are present, but the design and rigor reflect standards required for sensitive projects.**
-- **U.S. citizenship and driver’s license requirements are not directly addressed by this repo but are part of the job posting context.**
-
----
-
-## Usage
-
-1. **Run either game via PTUI for text-based interaction or JavaGFX for graphical display.**
-2. **Sample input and output files are included for testing and experimentation.**
-3. **Algorithms and models are extensible for new puzzle types or additional features.**
-
----
-
-## Summary: Astros vs Hoppers
-
-- **Both puzzles leverage a shared BFS algorithm for intelligent solution searching.**
-- **Hoppers focuses on elimination through hopping mechanics; Astros on navigation and reaching a goal.**
-- **Both games require strategic planning, pathfinding, and state analysis—the same skills needed for defense/intelligence software development.**
-- **Visualization, testing, and clear code structure support robust software engineering practices.**
-
----
-
-**For more information, refer to the Defense & Intelligence Solutions division or contact the repo maintainers.**
+This is a collaborative RIT Computer Science II project. Source authorship comments and original course artifacts are retained; the shared solver credits Ashwin Jagadeesh.
